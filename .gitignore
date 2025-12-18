@@ -1,0 +1,35 @@
+# Xcode
+.DS_Store
+*/.DS_Store
+*.swp
+*.lock
+*~.nib
+*.pbxuser
+*.perspectivev3
+*.mode1v3
+*.mode2v3
+*.xcuserstate
+project.xcworkspace/
+xcuserdata/
+DerivedData/
+.generated/
+
+# Swift Package Manager
+.build/
+Packages/
+.apple/
+
+# Obj-C/Swift specific
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+
+# CocoaPods
+Pods/
