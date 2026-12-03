@@ -1,145 +1,53 @@
-# Waky - Shower Alarm iOS App 🚿⏰
+# Waky
 
-An innovative alarm app that forces you to wake up by requiring the sound of your running shower to dismiss the alarm.
+An iOS alarm clock prototype that only stops once it hears your shower running.
+
+<p align="center"><img src="docs/screenshots/alarm.png" width="300" alt="Alarm screen listening for the shower"></p>
 
 ## Features
 
-- 🔔 **Smart Alarms** - Schedule one-time or repeating alarms with customizable sounds
-- 🚿 **Shower Detection** - Uses Core ML and SoundAnalysis to detect your shower running
-- 🎯 **Can't Skip It** - Alarm only stops when shower sound is confirmed
-- 😴 **Limited Snooze** - 3 snoozes max to prevent infinite delays
-- ✨ **Beautiful UI** - Dark mode with glassmorphism effects and smooth animations
+- **Alarms**: create, edit, enable/disable and delete alarms. Each alarm has a time, a label, repeat days (or one time) and a sound name. Alarms are stored on the device.
+- **Scheduling**: each enabled alarm is scheduled as a local notification at its time, once or on its repeat days.
+- **Alarm screen**: full screen. The sound starts quiet and gets louder, and the microphone listens for the shower. The screen shows the detected sound and a confidence level. The alarm stops after 3 detections of a "shower" sound in a row, each at 80% confidence or more.
+- **Snooze**: 5 minutes, up to 3 times per alarm.
+- **Settings**: permission status and a "Test Sound Detection" screen to check detection with the shower running. The screen exists in the code but nothing in the app opens it yet.
+- **Test alarm** (debug builds only): a button on the home screen (and one in Settings) opens the alarm screen right away.
 
-## Requirements
+All audio is processed on the device.
 
-- iOS 17.0+
-- Xcode 15.0+
-- macOS Ventura+ (for Create ML model training)
-- Apple Developer Account (for TestFlight distribution)
+<p>
+  <img src="docs/screenshots/home.png" width="250" alt="Home screen with the alarm list">
+  <img src="docs/screenshots/edit-alarm.png" width="250" alt="Edit alarm sheet">
+</p>
 
-## Project Structure
+<sub>Screenshots taken in the iOS simulator with sample alarms. The alarm screen is shown mid-detection with sample values.</sub>
 
-```
-Waky/
-├── Waky.xcodeproj/
-├── Waky/
-│   ├── WakyApp.swift              # App entry point
-│   ├── ContentView.swift          # Main navigation
-│   ├── Info.plist                 # Permissions
-│   │
-│   ├── Models/
-│   │   ├── Alarm.swift            # Alarm data model
-│   │   └── SoundClassification.swift   # Sound detection model
-│   │
-│   ├── ViewModels/
-│   │   ├── AlarmViewModel.swift         # Alarm management
-│   │   └── SoundDetectorViewModel.swift # Sound detection
-│   │
-│   ├── Views/
-│   │   ├── HomeView.swift         # Main screen
-│   │   ├── AlarmEditView.swift    # Create/edit alarm
-│   │   ├── AlarmTriggerView.swift # Full-screen alarm UI
-│   │   └── SettingsView.swift     # App settings
-│   │
-│   ├── Services/
-│   │   ├── AudioCaptureService.swift     # Microphone capture
-│   │   ├── SoundAnalysisService.swift    # ML classification
-│   │   ├── AlarmSchedulerService.swift   # Notifications
-│   │   └── AlarmPlayerService.swift      # Audio playback
-│   │
-│   ├── ML/
-│   │   └── ShowerSoundClassifier.mlmodel # Trained model
-│   │
-│   └── Assets.xcassets/
-│
-└── TrainingData/
-    ├── shower/                    # Shower sound recordings
-    └── background/                # Background noise samples
-```
+## Tech
 
-## Setup Instructions
+SwiftUI, AVFoundation, SoundAnalysis, Core ML, UserNotifications, Combine. Minimum iOS 17.0. Targets iPhone and iPad.
 
-### 1. Open in Xcode
+## Build & run
 
-Open `Waky.xcodeproj` on your Mac with Xcode 15+.
+1. Open `Waky.xcodeproj` in Xcode 15 or later.
+2. Select the Waky target and set your Development Team. Change the bundle identifier (currently `com.waky.app`) to one of your own.
+3. Run on a real device. The simulator has no real microphone input, and notifications are best tested on a device.
 
-### 2. Train the Sound Classifier
+### Train the shower classifier
 
-1. Record 10+ shower sound clips (5-10 seconds each) on your iPhone
-2. Record 10+ background noise clips (silence, talking, music, etc.)
-3. Transfer recordings to your Mac:
-   - Place shower recordings in `TrainingData/shower/`
-   - Place background noise in `TrainingData/background/`
-4. Open Create ML (comes with Xcode):
-   - File → New → Sound Classification
-   - Drag the `TrainingData` folder
-   - Click "Train"
-   - Export as `ShowerSoundClassifier.mlmodel`
-5. Drag the exported model into `Waky/ML/`
+No model is included in the repo. Without one, the app falls back to Apple's built-in sound classifier.
 
-### 3. Configure Signing
+1. Record 10 or more clips of your shower running and 10 or more clips of other sounds (silence, talking, music, and so on). Use clips of about 5 to 15 seconds.
+2. Put them in `TrainingData/shower/` and `TrainingData/background/`. See `TrainingData/README.md` for recording tips.
+3. In Create ML, create a Sound Classification project, drag in the `TrainingData` folder and train.
+4. Export the model as `ShowerSoundClassifier.mlmodel` and add it to the Waky target in Xcode.
 
-1. Select the Waky target in Xcode
-2. Set your Development Team
-3. Change Bundle Identifier to your own (e.g., `com.yourname.waky`)
+## Limitations
 
-### 4. Run on Device
+- The Settings screen is not linked from the home screen.
+- Tapping a scheduled alarm notification does not open the alarm screen yet. The shower-detection flow currently runs only from the test alarm, which only exists in debug builds.
+- No sound files are bundled, so every alarm plays a generated beep, whatever sound is selected.
+- The code requests critical-alert permission. This only works with an entitlement granted by Apple, and the project does not include one.
 
-Connect your iPhone and build (⌘+R). The app requires a real device for:
-- Microphone access
-- Sound classification
-- Notification testing
+## Status
 
-## Usage
-
-1. **Create an Alarm**: Tap the + button, set time and repeat days
-2. **When Alarm Triggers**: 
-   - Full-screen UI appears
-   - Alarm sound plays (gradually louder)
-   - Turn on your shower
-   - App listens and confirms shower sound
-   - Alarm dismisses automatically!
-3. **Snooze**: Up to 3x 5-minute snoozes if needed
-
-## TestFlight Distribution
-
-1. Archive the app (Product → Archive)
-2. Distribute to App Store Connect
-3. Add testers in TestFlight section
-4. Testers receive invite link
-
-## Technical Details
-
-### Sound Classification
-- Uses SNAudioStreamAnalyzer with custom Core ML model
-- Requires 3 consecutive shower detections to confirm
-- Falls back to Apple's built-in classifier (water sounds) if no custom model
-
-### Alarm Reliability
-- Uses UNUserNotificationCenter with critical alerts
-- Background audio mode for continued sound playback
-- Audio processing mode for microphone access
-
-### Privacy
-- All audio processing happens on-device
-- No data is sent to external servers
-- Microphone is only active when alarm is triggered
-
-## Troubleshooting
-
-**Alarm doesn't sound in background?**
-- Ensure "Background Modes" is enabled in Xcode capabilities
-- Check notification permissions in iOS Settings
-
-**Shower not detected?**
-- Train the model with more samples
-- Test detection in Settings → Test Sound Detection
-- Ensure microphone permission is granted
-
-**Build errors?**
-- Clean build folder (⌘+Shift+K)
-- Ensure iOS 17.0+ deployment target
-
-## License
-
-MIT License - feel free to modify and use!
+Early prototype (single initial commit).
